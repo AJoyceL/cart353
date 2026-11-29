@@ -1,16 +1,14 @@
-// IDEAS: 
-// Use L-Systems t animate the growth of the plants.
- 
 export default class Seeds 
 {
+    // Creates a seed object using its scene, position, and type.
     constructor (scene, x, y, type)
     {
         this.scene = scene;
         this.type = type;
         let image;
 
-        //Assign image by type
-        //Will replace with sprites
+        // Assigns an image to the seed based on its type.
+        // These images can later be replaced with individual sprites.
         if (type === "1")
         {
            image = "SeedSage";
@@ -36,17 +34,21 @@ export default class Seeds
             image = "SeedFairyCup";
         }
 
+        // Creates the seed image at the given x and y coordinates.
         this.circle = scene.add.image(x, y, image);
-        this.circle.setDisplaySize(20, 20);
-        this.circle.setInteractive();
-        this.circle.setDepth(5);
+
+        this.circle.setDisplaySize(20, 20); // Sets the seed's width and height.
+        this.circle.setInteractive(); // Allows the player to interact with the seed.
+        this.circle.setDepth(5); // Places the seed above objects with a lower depth.
+
+        // Stores the seed type directly on the image so other scripts can identify it.
         this.circle.type = type;
     };
 
-    //Creates seeds based on type
+    // Creates a seed based on its type and assigns its position in the garden.
     static createSeed(garden, type, x, y) 
     {
-        //Assign position by type
+        // Assigns a different starting position to each seed type.
         if (type === "1")
         {
             x = 75;
@@ -79,12 +81,17 @@ export default class Seeds
         }
         else
         {
+            // Stops the function if the seed type is not recognized.
             return null;
         }
 
+        // Creates a new seed using the garden scene and its assigned position.
         const seed = new Seeds(garden, x, y, type);
+
+        // Adds the seed's image to the garden's crop list.
         garden.crops.push(seed.circle);
 
+        // Returns the seed object so it can be used elsewhere.
         return seed;
     }
 

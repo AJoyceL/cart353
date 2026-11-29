@@ -1,52 +1,65 @@
 export default class Wallet 
 {
-    //ref: https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static
-    static money = 200;//stores money
+    // Reference: https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static
 
+    // Stores the player's current amount of money.
+    // Static means this value belongs to the Wallet class and is shared by all Wallet objects.
+    static money = 200;
+
+    // Creates the wallet display in the scene.
     constructor(scene, x, y, text) 
     {
         this.scene = scene;
 
-        //Money background
+        // MONEY BACKGROUND
+        // Creates the wallet background image at the given position.
         this.walletBG = scene.add.image(x, y, "Money");
-        this.walletBG.setDisplaySize(120, 50);
-        this.walletBG.setDepth(1);
+        this.walletBG.setDisplaySize(120, 50); // Sets the background size.
+        this.walletBG.setDepth(1); // Places the background above objects with a lower depth.
 
-        //Text
+        // TEXT
+        // Displays the player's current amount of money.
         this.text = scene.add.text(x, y, text, 
-            {
-                fontSize: "32px", 
-                fill: "#2E2A3B"
-            });
-        this.text.setOrigin(.5, .5);
-        this.text.setDepth(2);
+            { 
+                fontFamily: "Silkscreen",
+                fontSize: "30px", 
+                fill: "#2E2A3B" 
+            }
+        );
+        this.text.setOrigin(.5, .6); // Centers the text around the wallet background.
+        this.text.setDepth(2); // Places the text above the wallet background.
 
-        this.update();
+        this.update(); // Updates the display to show the current amount of money.
     }
 
-    //Spending
+    // SPENDING
+    // Removes money from the player's wallet if they have enough.
     static spend(amount)
     {
+        // Checks whether the player has enough money to afford the purchase.
         if (Wallet.money >= amount)
         {
-            Wallet.money -= amount;
-            return true;
+            Wallet.money -= amount; // Subtracts the purchase cost from the wallet.
+            return true; // Confirms that the purchase was successful.
         }
 
-        return false;
+        return false; // Returns false if the player does not have enough money.
     }
 
-    //Update wallet
+    // UPDATE WALLET
+    // Refreshes the displayed amount of money.
     update()
     {
-        this.text.setText(Wallet.money + "$");
+        this.text.setText(Wallet.money + "$"); // Updates the text to show the current balance.
     }
 
-    //Gaining
+    // GAINING
+    // Adds money to the player's wallet.
     static add(amount) 
     {
-        Wallet.money += amount;
+        Wallet.money += amount; // Increases the player's balance by the given amount.
     }
 }
 
+// Makes the Wallet class accessible from other scripts.
 window.Wallet = Wallet;

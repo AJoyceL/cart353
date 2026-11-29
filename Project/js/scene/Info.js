@@ -1,33 +1,47 @@
-// //INTRO MENU
 
-//IMPORTS
+// INTRO MENU
+
+// IMPORTS
+// Import the reusable Button class to create interactive menu buttons.
 import Button from "../Button.js";
 
+// Create the Info scene, which displays the game's introduction and instructions.
 export default class Menu extends Phaser.Scene {
+
     constructor() {
+        // Assign a unique key to this scene so Phaser can identify it.
         super({ key: "Info" });
     }
 
+    // LOAD IMAGES BEFORE THE SCENE STARTS
     preload()
     {
-        //Background
+        // Load the introduction background image.
         this.load.image('Introduction', 'Images/Background/Introduction.png');
 
-        //Play 
+        // Load the Play button's normal and hover images.
         this.load.image('Play', 'Images/Button/Play.png');
         this.load.image('PlayOn', 'Images/Button/PlayOn.png');  
 
-        //Menu
+        // Load the Menu button's normal and hover images.
         this.load.image('Menu', 'Images/Button/Menu.png');
         this.load.image('MenuOn', 'Images/Button/MenuOn.png');  
     }
 
+    // CREATE THE INTRODUCTION SCREEN
     create() {
-        //BACKGROUND
+
+        // BACKGROUND
+        // Add the introduction background image at the centre of the screen.
         this.IntroBG = this.add.image(480, 300, "Introduction");
+
+        // Resize the background to fit the 960 x 600 game screen.
         this.IntroBG.setDisplaySize(960, 600);
+
+        // Set the background's depth so it appears behind the other elements.
         this.IntroBG.setDepth(1);
 
+        // Add the main title to the screen.
         this.title = this.add.text(480, 60, "Welcome to Blackbriar Grove!", 
             { 
                 fontFamily: "Silkscreen",
@@ -37,14 +51,21 @@ export default class Menu extends Phaser.Scene {
                 wordWrap: { width: 500}
             }
         );
+
+        // Set the title's origin to its centre.
         this.title.setOrigin(.5);
+
+        // Set the title's depth.
         this.title.setDepth(1);
         
         // INTRO TEXT
+        // Store the introduction message in a variable.
+        // The + operator joins the two strings together.
         let introText = 
             "You're a herbalist, and the residents of Blackbriar Grove are counting on you! " +
             "Grow magical plants, help your customers, and turn your little garden into a thriving herbal shop.";
 
+        // Display the introduction message.
         this.intro = this.add.text(180, 135, introText,
             {
                 fontFamily: "Silkscreen",
@@ -54,10 +75,13 @@ export default class Menu extends Phaser.Scene {
                 wordWrap: { width: 650 }
             }
         );
+
+        // Set the introduction text's depth.
         this.intro.setDepth(1);
 
 
         // GROW YOUR GARDEN
+        // Add a heading describing the garden gameplay.
         this.gardenTitle = this.add.text(180, 230, "GROW YOUR GARDEN", 
         {
             fontFamily: "Silkscreen",
@@ -66,6 +90,8 @@ export default class Menu extends Phaser.Scene {
             fill: "#2E2A3B"
         });
 
+        // Display the instructions for buying, planting and harvesting crops.
+        // \n creates a new line between each instruction.
         this.gardenGoal = this.add.text(180, 250,
             "- Buy seeds at the shop.\n" +
             "- Plant and grow your seeds.\n" +
@@ -80,11 +106,13 @@ export default class Menu extends Phaser.Scene {
             }
         );
 
+        // Set the depth of the heading and its instructions.
         this.gardenTitle.setDepth(1);
         this.gardenGoal.setDepth(1);
 
 
         // MEET YOUR FAMILIARS
+        // Add a heading introducing the familiar system.
         this.familiarTitle = this.add.text(500, 230, "MEET YOUR FAMILIARS", 
         {
             fontFamily: "Silkscreen",
@@ -93,6 +121,7 @@ export default class Menu extends Phaser.Scene {
             fill: "#2E2A3B"
         });
 
+        // Display instructions explaining how familiars help the player.
         this.familiarGoal = this.add.text(500, 250,
                 "- Unlock familiars as your harvest crops.\n" +
                 "- They'll plant seeds and water crops.\n" +
@@ -107,10 +136,13 @@ export default class Menu extends Phaser.Scene {
             }
         );
 
+        // Set the depth of the heading and its instructions.
         this.familiarTitle.setDepth(1);
         this.familiarGoal.setDepth(1);
 
+
         // HELP YOUR CUSTOMERS
+        // Add a heading introducing the customer system.
         this.customerTitle = this.add.text(180, 385, "HELP YOUR CUSTOMERS", 
         {
             fontFamily: "Silkscreen",
@@ -119,6 +151,7 @@ export default class Menu extends Phaser.Scene {
             fill: "#2E2A3B"
         });
 
+        // Display instructions explaining how to serve customers and earn money.
         this.customerGoal = this.add.text(180, 405,
                 "- Fulfill customer requests.\n" +
                 "- Sell crops to earn money for seeds!",
@@ -132,11 +165,13 @@ export default class Menu extends Phaser.Scene {
             }
         );
 
+        // Set the depth of the heading and its instructions.
         this.customerTitle.setDepth(1);
         this.customerGoal.setDepth(1);
 
 
         // WATCH YOUR REPUTATION
+        // Add a heading introducing the reputation system.
         this.reputationTitle = this.add.text(500, 385, "WATCH YOUR REPUTATION!", 
         {
             fontFamily: "Silkscreen",
@@ -145,6 +180,7 @@ export default class Menu extends Phaser.Scene {
             fill: "#2E2A3B"
         });
 
+        // Display instructions explaining how customer satisfaction affects visits.
         this.reputationGoal = this.add.text(500, 405,
                 "- Keep customers happy.\n" +
                 "- Disappoint them too often, and they'll stop visiting!",
@@ -158,11 +194,13 @@ export default class Menu extends Phaser.Scene {
             }
         );
 
+        // Set the depth of the heading and its instructions.
         this.reputationTitle.setDepth(1);
         this.reputationGoal.setDepth(1);
 
 
         // FINAL MESSAGE
+        // Display a final message encouraging the player to start the game.
         this.finalGoal = this.add.text(180, 490,
             "NOW, GET PLANTING! BLACKBRIAR GROVE IS COUNTING ON YOU!",
             {
@@ -173,11 +211,22 @@ export default class Menu extends Phaser.Scene {
                 wordWrap: { width: 650 }
             }
         );
+
+        // Set the final message's depth.
         this.finalGoal.setDepth(1);
 
-        //BUTTONS
+
+        // BUTTONS
+        // Create the Play button.
+        // Its position is (480, 535), with a size of 125 x 40.
+        // "start" identifies the button action.
+        // "Play" is its normal image and "PlayOn" is its hover image.
         this.StartGame = new Button(this, 480, 535, 125, 40, "start", null, "Play", "PlayOn");
 
+        // Create the Menu button.
+        // Its position is (60, 35), with a size of 100 x 50.
+        // "menu" identifies the button action.
+        // "Menu" is its normal image and "MenuOn" is its hover image.
         this.Info = new Button(this, 60, 35, 100, 50, "menu", null, "Menu", "MenuOn");
     }
 }

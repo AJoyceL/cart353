@@ -1,39 +1,72 @@
-// ref: https://www.youtube.com/watch?v=ow_Lum-Agbs&t=88s
+
+// Reference: https://www.youtube.com/watch?v=ow_Lum-Agbs&t=88s
+
+// FAMILIAR CLASS
+// Controls the behaviour of the garden familiars.
+// Each familiar can have a different role, such as planting, watering, or wandering.
 
 class Familiar {
+
+    // CONSTRUCTOR
+    // scene = the Phaser scene where the familiar appears.
+    // x, y = the familiar's starting position.
+    // type = determines the familiar's behaviour.
+    // number = identifies which familiar sprite images to use.
     constructor(scene, x, y, type, number) {
+
+        // Store the scene, behaviour type, and sprite number.
         this.scene = scene;
         this.type = type;
         this.number = number;
 
-        // Create the familiars array if it does not exist
+        // Create the familiars array if it does not exist yet.
+        // This array keeps track of all active familiars in the garden.
         if (!this.scene.familiars) {
             this.scene.familiars = [];
         }
 
+        // Add this familiar to the scene's familiars array.
         this.scene.familiars.push(this);
 
-        // Create a sprite using the familiar's starting texture
+        // Create a sprite using the familiar's starting texture.
+        // The texture name is built using the familiar's number.
         this.image = scene.add.sprite(x, y, this.number + "_Lsit");
         this.image.setDisplaySize(50, 50);
         this.image.setDepth(10);
         this.image.setInteractive();
 
-        // Starting movement settings
+
+        // MOVEMENT SETTINGS
+
+        // Set the familiar's initial facing direction to the left.
         this.facing = "L";
+
+        // Set the familiar's movement speed.
         this.speed = 60;
+
+        // Store the familiar's current destination.
         this.targetX = x;
         this.targetY = y;
+
+        // Store the familiar's current task.
+        // This will contain information about the crop and plot it is assigned to.
         this.task = null;
+
+        // Set the starting affection level.
         this.affection = 10;
 
-        // Increase affection when the player clicks the familiar
+
+        // PLAYER INTERACTION
+        // Increase affection by 1 whenever the player clicks the familiar.
         this.image.on("pointerdown", () => {
             this.increase(1);
             console.log(this.type, "affection:", this.affection);
         });
 
-        // Decrease affection every 30 seconds
+
+        // AFFECTION TIMER
+        // Decrease affection by 1 every 30 seconds.
+        // The loop option makes the timer repeat continuously.
         this.timer = this.scene.time.addEvent({
             delay: 30000,
             callback: () => {
@@ -43,7 +76,9 @@ class Familiar {
             loop: true
         });
 
-        // Start the familiar's behaviour depending on its type
+
+        // START FAMILIAR BEHAVIOUR
+        // Choose the familiar's starting behaviour based on its type.
         if (this.type === "planter") {
             this.destination();
         }
@@ -55,14 +90,19 @@ class Familiar {
         }
     }
 
+
     // AFFECTION
 
-    // Increase affection, up to a maximum of 10
+    // INCREASE AFFECTION
+    // Increase affection by the given amount.
+    // Math.min() prevents affection from going above 10.
     increase(amount) {
         this.affection = Math.min(10, this.affection + amount);
     }
 
-    // Decrease affection and remove the familiar when it reaches 0
+    // DECREASE AFFECTION
+    // Decrease affection by the given amount.
+    // If affection reaches 0, the familiar leaves the garden.
     lose(amount) {
         if (this.affection >= amount) {
             this.affection -= amount;
@@ -74,29 +114,44 @@ class Familiar {
             return true;
         }
 
+        // Return false if the familiar does not have enough affection to lose the requested amount.
         return false;
     }
 
-    // Remove the familiar from the garden
+    // REMOVE FAMILIAR
+    // Remove the familiar from the garden when its affection reaches 0.
     leave() {
+
+        // Stop the affection timer so it no longer runs.
         this.timer.remove();
+
+        // Destroy the familiar's sprite.
         this.image.destroy();
 
-        // Remove this familiar from the array
+        // Remove this familiar from the scene's familiars array.
+        // filter() keeps every familiar except the one leaving.
         this.scene.familiars = this.scene.familiars.filter(
             familiar => familiar !== this
         );
     }
 
+
     // MOVEMENT
 
-    // Find a seed and an available plot for the planter
+    // PLANTER DESTINATION
+    // Find an available seed and an unoccupied plot for the planter familiar.
     destination() {
+
+        // Stop if this familiar is not a planter or its sprite is no longer active.
         if (this.type !== "planter" || !this.image.active) {
             return;
         }
 
-        // Find a seed that has not been planted, carried, or harvested
+        // Find a seed that:
+        // - Still exists.
+        // - Has not been planted.
+        // - Is not already being carried.
+        // - Has not been harvested.
         const crop = this.scene.crops.find(crop =>
             crop.active &&
             !crop.isPlanted &&
@@ -104,36 +159,50 @@ class Familiar {
             !crop.isHarvested
         );
 
-        // Find the first unoccupied plot
+        // Find the first plot that is not currently occupied.
         const plot = this.scene.plots.find(plot => !plot.occupied);
 
+        // Continue only if both a seed and an available plot are found.
         if (crop && plot) {
+
+            // Mark the seed as being carried so another familiar cannot select it.
             crop.isBeingCarried = true;
 
-            // Store the current task
+            // Store the familiar's current task.
+            // The phase tracks whether it is collecting the seed or carrying it to the plot.
             this.task = {
                 crop: crop,
                 plot: plot,
                 phase: "crop"
             };
 
-            // Move towards the seed
+            // Set the seed's position as the familiar's destination.
             this.targetX = crop.x;
             this.targetY = crop.y;
         }
         else {
-            // Wander around when there are no available seeds or plots
+            // If no seed or plot is available, wander around the garden instead.
             this.task = null;
             this.wanderer();
         }
     }
 
-    // Find a planted crop that needs watering
+
+    // WATERING DESTINATION
+    // Find a planted crop that needs watering.
     wateringCrop() {
+
+        // Stop if this familiar is not a waterer or its sprite is no longer active.
         if (this.type !== "waterer" || !this.image.active) {
             return;
         }
 
+        // Find a crop that:
+        // - Still exists.
+        // - Has been planted.
+        // - Is not being carried.
+        // - Has not been harvested.
+        // - Is not already assigned to another waterer.
         const crop = this.scene.crops.find(crop =>
             crop.active &&
             crop.isPlanted &&
@@ -143,48 +212,55 @@ class Familiar {
         );
 
         if (crop) {
-            // Store the watering task
+
+            // Store the watering task.
             this.task = {
                 crop: crop,
                 phase: "watering"
             };
 
-            // Mark the crop so another familiar does not select it
+            // Reserve the crop so another waterer does not select it.
             crop.isBeingWatered = true;
 
-            // Move towards the crop
+            // Set the crop's position as the familiar's destination.
             this.targetX = crop.x;
             this.targetY = crop.y;
         }
         else {
-            // Wander around when there are no crops to water
+            // Wander around when there are no crops available to water.
             this.task = null;
             this.wanderer();
         }
     }
 
-    // Move to a random location when there are no tasks
+
+    // WANDERING BEHAVIOUR
+    // Move to a random location when the familiar has no task.
     wanderer() {
+
+        // Stop if the familiar's sprite is no longer active.
         if (!this.image.active) {
             return;
         }
 
+        // Clear the current task.
         this.task = null;
 
-        // Choose a random destination
+        // Choose a random destination within the garden area.
         this.targetX = Phaser.Math.Between(50, 910);
         this.targetY = Phaser.Math.Between(50, 350);
 
-        // Wait before choosing another task
+        // Wait for a random amount of time before choosing another task.
         this.scene.time.delayedCall(
             Phaser.Math.Between(1500, 3000),
             () => {
-                // Stop if the familiar has been removed
+
+                // Stop if the familiar has been removed during the delay.
                 if (!this.image.active) {
                     return;
                 }
 
-                // Return to the familiar's normal behaviour
+                // Return to the familiar's normal behaviour based on its type.
                 if (this.type === "planter") {
                     this.destination();
                 }
@@ -198,22 +274,30 @@ class Familiar {
         );
     }
 
-    // UPDATE MOVEMENT AND TASKS
 
+    // UPDATE MOVEMENT AND TASKS
+    // Called repeatedly by the Phaser scene to update the familiar.
+    // delta represents the time since the previous update.
     update(time, delta) {
+
+        // Stop updating if the familiar has been removed.
         if (!this.image.active) {
             return;
         }
 
-        // Calculate the distance between the sprite and its destination
+        // Calculate the horizontal and vertical distance to the destination.
         const dx = this.targetX - this.image.x;
         const dy = this.targetY - this.image.y;
+
+        // Calculate the total distance using the Pythagorean theorem.
         const distance = Math.sqrt(dx * dx + dy * dy);
 
-        // Move the sprite if it has not reached its destination
+
+        // MOVEMENT
+        // Move the familiar if it is more than 3 pixels away from its destination.
         if (distance > 3) {
 
-            // Update which direction the familiar is facing
+            // Update the direction the familiar is facing.
             if (dx < 0) {
                 this.facing = "L";
             }
@@ -221,50 +305,63 @@ class Familiar {
                 this.facing = "R";
             }
 
-            // Change to the moving sprite texture
+            // Change to the moving sprite texture.
+            // The texture name uses the familiar number and facing direction.
             this.image.setTexture(this.number + "_" + this.facing + "move");
 
-            // Calculate movement speed based on affection
+            // Adjust movement speed based on affection.
+            // Lower affection means the familiar moves more slowly.
             const currentSpeed = this.speed * (this.affection / 10);
+
+            // Calculate how far the familiar can move during this update.
+            // Dividing delta by 1000 converts milliseconds into seconds.
             const step = currentSpeed * (delta / 1000);
 
-            // Move towards the destination
+            // If the familiar can reach its destination in one step, place it directly there.
             if (step >= distance) {
                 this.image.setPosition(this.targetX, this.targetY);
             }
             else {
+                // Otherwise, move the familiar towards its destination.
+                // dx / distance and dy / distance determine the movement direction.
                 this.image.x += (dx / distance) * step;
                 this.image.y += (dy / distance) * step;
             }
         }
         else {
-            // Change to the sitting sprite when movement stops
+            // Change to the sitting sprite when the familiar reaches its destination.
             this.image.setTexture(this.number + "_" + this.facing + "sit");
         }
 
+
         // WATERING FAMILIARS
 
+        // Only run this section for waterer familiars.
         if (this.type === "waterer") {
+
+            // Stop if the familiar does not currently have a watering task.
             if (!this.task) {
                 return;
             }
 
+            // Get the crop assigned to this familiar.
             const crop = this.task.crop;
 
-            // Check whether the assigned crop is still available
+            // Check whether the assigned crop is still available.
             if (!crop || !crop.active || !crop.isPlanted || crop.isHarvested) {
 
-                // Release the crop if it still exists
+                // Release the crop if it still exists.
                 if (crop && crop.active) {
                     crop.isBeingWatered = false;
                 }
 
+                // Clear the old task and search for another crop.
                 this.task = null;
                 this.wateringCrop();
                 return;
             }
 
-            // Calculate the distance between the familiar and the crop
+            // Calculate the distance between the familiar and its assigned crop.
             const cropDistance = Phaser.Math.Distance.Between(
                 this.image.x,
                 this.image.y,
@@ -272,24 +369,27 @@ class Familiar {
                 crop.y
             );
 
-            // Water or harvest the crop when close enough
+            // Start watering or harvest the crop when the familiar is close enough.
             if (cropDistance <= 30) {
 
+                // If the crop is fully grown, harvest it instead of watering it.
                 if (crop.isFullyGrown) {
                     crop.harvestCrop();
                     console.log("Waterer harvested a crop!");
                 }
                 else {
+                    // Try to water the crop.
                     const watered = crop.waterCrop();
 
                     if (watered) {
                         console.log("Waterer watered a crop!");
                     }
                     else {
-                        // Release the crop if it cannot be watered
+                        // Release the crop if it cannot be watered.
                         crop.isBeingWatered = false;
                         this.task = null;
 
+                        // Wait briefly before looking for another crop.
                         this.scene.time.delayedCall(500, () => {
                             if (this.image.active) {
                                 this.wateringCrop();
@@ -300,11 +400,11 @@ class Familiar {
                     }
                 }
 
-                // Release the crop after completing the task
+                // Release the crop after completing the task.
                 crop.isBeingWatered = false;
                 this.task = null;
 
-                // Wait before looking for another crop
+                // Wait before searching for another crop.
                 this.scene.time.delayedCall(2200, () => {
                     if (this.image.active) {
                         this.wateringCrop();
@@ -312,31 +412,36 @@ class Familiar {
                 });
             }
 
+            // Stop here so the planter behaviour below does not run for a waterer.
             return;
         }
 
+
         // PLANTING FAMILIARS
 
-        // Only planter familiars can plant seeds
+        // Only planter familiars with an active task can continue.
         if (this.type !== "planter" || !this.task) {
             return;
         }
 
-        // Check if the familiar has reached its assigned seed
+        // Check whether the familiar has reached its assigned seed.
         if (this.task.phase === "crop" && distance <= 3) {
+
+            // Change the task phase to indicate that the familiar is carrying the seed.
             this.task.phase = "plot";
 
-            // Change destination to the assigned plot
+            // Change the destination to the assigned plot.
             this.targetX = this.task.plot.x;
             this.targetY = this.task.plot.y;
         }
 
-        // Carry the seed while moving towards the plot
+        // CARRY SEED TO PLOT
         if (this.task.phase === "plot") {
 
+            // Keep the seed positioned beside the familiar while it moves.
             this.task.crop.setPosition(this.image.x + 25, this.image.y);
 
-            // Calculate distance to the plot
+            // Calculate the distance between the familiar and its assigned plot.
             const plotDistance = Phaser.Math.Distance.Between(
                 this.image.x,
                 this.image.y,
@@ -344,14 +449,17 @@ class Familiar {
                 this.targetY
             );
 
-            // Plant the seed when the familiar reaches the plot
+            // Plant the seed when the familiar reaches the plot.
             if (plotDistance <= 3) {
+
+                // Store the assigned crop and plot before clearing the task.
                 const crop = this.task.crop;
                 const plot = this.task.plot;
 
+                // The crop is no longer being carried.
                 crop.isBeingCarried = false;
 
-                // Plant the crop in the assigned plot
+                // Attempt to plant the crop in the assigned plot.
                 if (crop.plantInPlot(plot)) {
                     console.log("Familiar planted a crop!");
                 }
@@ -359,7 +467,7 @@ class Familiar {
                     console.log("Could not plant crop.");
                 }
 
-                // Clear the task and look for another seed
+                // Clear the completed task and search for another seed.
                 this.task = null;
                 this.destination();
             }
@@ -367,4 +475,6 @@ class Familiar {
     }
 }
 
+
+// Make the Familiar class accessible through the global window object.
 window.Familiar = Familiar;
