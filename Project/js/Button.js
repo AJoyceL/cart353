@@ -1,4 +1,3 @@
-
 // IMPORTS
 
 // Import the Wallet class to manage the player's money.
@@ -30,9 +29,10 @@ export default class Button
         this.y = y;
         this.w = w;
         this.h = h;
-        this.type = type; // Button type.
+        this.type = type; // Identifies the button's action.
 
         // Store the NPC connected to this button.
+        // This is used by the Yes, No, and Haggle buttons.
         this.npc = npc;
 
         // Track whether the NPC button can currently be used.
@@ -68,7 +68,9 @@ export default class Button
 
         // MOUSE EVENTS
 
-        // When the mouse moves over the button, change to its hover image.
+        // POINTER OVER
+        // Runs when the mouse moves over the button.
+        // Change to the hover image to show that the button is interactive.
         this.image.on("pointerover", () =>{
             this.image.setTexture(this.HoverImg);
 
@@ -79,7 +81,9 @@ export default class Button
             }
         })
 
-        // When the mouse moves away from the button, restore its image.
+        // POINTER OUT
+        // Runs when the mouse moves away from the button.
+        // Restore the button's normal appearance.
         this.image.on("pointerout", () => {
 
             // NPC buttons use a separate method to check their current state.
@@ -93,7 +97,9 @@ export default class Button
             }
         });
 
-        // When the button is clicked, check its type and call the matching method.
+        // POINTER DOWN
+        // Runs when the player clicks the button.
+        // Check the button's type and call the matching method.
         this.image.on("pointerdown", () => {
 
             // SCENE BUTTONS
@@ -135,6 +141,7 @@ export default class Button
 
             // SEED BUTTONS
             // Each seed button calls its own purchase method.
+            // The purchase methods pass the seed type to BuySeed().
 
             else if (this.type === "seed1") {
                 this.BuySeed1();
@@ -166,19 +173,22 @@ export default class Button
             // PLAYER REPLY BUTTONS
             // These buttons let the player respond to an NPC's offer.
 
-            // Accept the NPC's offer.
+            // ACCEPT OFFER
+            // Accept the NPC's current offer and sell the requested crops.
             else if (this.type === "Yes")
             {
                 this.YesBtn();
             }
 
-            // Reject the NPC's offer.
+            // REJECT OFFER
+            // Reject the NPC's current offer.
             else if (this.type === "No")
             {
                 this.NoBtn();
             }
 
-            // Try to negotiate a different price.
+            // HAGGLE
+            // Try to negotiate a different price with the NPC.
             else if (this.type === "Haggle")
             {
                 this.HaggleBtn();
@@ -189,6 +199,7 @@ export default class Button
 
     // CALL SCENES
 
+    // SHOP BUTTON
     // Open the Shop scene while pausing the Garden scene.
     // Reference: https://docs.phaser.io/api-documentation/event/scenes-events
     ShopBtn()
@@ -203,6 +214,7 @@ export default class Button
         this.scene.scene.bringToTop("Shop");
     }
 
+    // GARDEN BUTTON
     // Return from the Shop to the Garden.
     GardenBtn()
     {
@@ -212,11 +224,14 @@ export default class Button
         // Stop the Shop scene.
         this.scene.scene.stop("Shop");
 
-        // Refresh the wallet so it displays the current amount of money.
+        // Get the Garden scene so its wallet display can be updated.
         const garden = this.scene.scene.get("Garden");
+
+        // Refresh the wallet to display the current amount of money.
         garden.wallet.update();
     }
 
+    // MENU BUTTON
     // Open the Menu scene while pausing the Garden scene.
     MenuBtn()
     {
@@ -227,6 +242,7 @@ export default class Button
         this.scene.scene.bringToTop("Menu");
     }
 
+    // START GAME BUTTON
     // Start the game or return to the Garden.
     StartGame()
     {
@@ -236,7 +252,7 @@ export default class Button
         // Check if the Garden scene is already paused.
         if (this.scene.scene.isPaused("Garden"))
         {
-            // If it is paused, resume it.
+            // If it is paused, resume the existing Garden scene.
             this.scene.scene.resume("Garden");
         }
         else
@@ -246,6 +262,7 @@ export default class Button
         }
     }
 
+    // INFORMATION BUTTON
     // Open the Introduction scene while pausing the Garden.
     InfoPage()
     {
@@ -271,7 +288,8 @@ export default class Button
     // Create a small options panel containing navigation buttons.
     OptionWidget()
     {
-        // If the widget already exists, do not create another one.
+        // Check if the options widget already exists.
+        // Prevent creating multiple copies of the same widget.
         if (this.widget)
         {
             return;
@@ -364,31 +382,37 @@ export default class Button
     // Each method represents a different seed and its purchase price.
     // They all use BuySeed() to handle the actual purchase.
 
+    // SAGE
     BuySeed1() 
     {
         this.BuySeed("1", 6); // Sage costs 6.
     }
 
+    // THYME
     BuySeed2() 
     {
         this.BuySeed("2", 8); // Thyme costs 8.
     }
 
+    // MUGWORT
     BuySeed3()
     {
         this.BuySeed("3", 12); // Mugwort costs 12.
     }
-    
+
+    // HEMLOCK
     BuySeed4() 
     {
         this.BuySeed("4", 15); // Hemlock costs 15.
     }
 
+    // YARROW
     BuySeed5() 
     {
         this.BuySeed("5", 10); // Yarrow costs 10.
     }
 
+    // FAIRY CUP
     BuySeed6() 
     {
         this.BuySeed("6", 20); // Fairy Cup costs 20.
@@ -410,17 +434,17 @@ export default class Button
 
         // STORE PURCHASED SEEDS
         // Use the Phaser Registry to keep track of purchased seeds.
-        // This allows the information to be accessed by other scenes.
+        // The Registry allows information to be shared between scenes.
         // References:
         // https://docs.phaser.io/phaser/concepts/data-manager
         // https://phaser.io/devlogs/162?utm_source=chatgpt.com
 
         const registry = this.scene.game.registry;
 
-        // Get the current list of purchased seeds.
+        // Get the current list of purchased seeds from the Registry.
         let pendingSeeds = registry.get("pendingSeeds");
 
-        // If the list does not exist yet, create an empty one.
+        // If the list does not exist yet, create an empty array.
         if (!pendingSeeds)
         {
             pendingSeeds = [];
@@ -436,8 +460,12 @@ export default class Button
         // Display purchase information in the console.
         console.log("Seed purchased:", type);
         console.log("Pending seeds:", pendingSeeds);
+
+        // Play a coin sound when a seed is purchased.
+        this.coinAudio = this.scene.sound.add('coin');
+        this.coinAudio.play();
     }  
-    
+
 
     // CALL NPC
     // This method creates a new NPC when the player requests a customer.
@@ -480,7 +508,7 @@ export default class Button
             // Temporarily make the NPC button unavailable.
             this.scene.npcBtnAvailable = false;
 
-            // Update the button's appearance.
+            // Update the button's appearance to show that it is unavailable.
             this.NPCBtnState();
 
             // Create a new NPC and add it to the active NPC list.
@@ -503,6 +531,11 @@ export default class Button
         if (this.scene.npcBtnAvailable)
         {
             this.image.setTexture(this.InitImg);
+
+            // Play a notification sound when the NPC button becomes available.
+            this.npcAudio = this.scene.sound.add('ding');
+            this.npcAudio.play();
+
         }
         else
         {
@@ -549,7 +582,8 @@ export default class Button
         }
 
         // Convert the NPC's crop type into the inventory index.
-        // Subtracting 1 is necessary because the crop type starts at 1.
+        // Subtracting 1 is necessary because the crop type starts at 1,
+        // while inventory indexes start at 0.
         const type = this.npc.cropType - 1;
 
         // Get the amount of crops the NPC wants to buy.
@@ -568,6 +602,7 @@ export default class Button
             this.scene[`type${this.npc.cropType}Text`].update();
 
             // Increase the number of times the player has accepted an NPC offer.
+            // Get the previous count, or use 0 if no count exists yet.
             this.scene.registry.set(
                     "yesCount",
                     (this.scene.registry.get("yesCount") || 0) + 1
@@ -575,6 +610,10 @@ export default class Button
 
             // Tell the NPC that the purchase was successful.
             this.npc.BoughtNPC();
+
+            // Play a coin pickup sound when the crop is sold.
+            this.pickupAudio = this.scene.sound.add('pickup');
+            this.pickupAudio.play();
         }
         else
         {
@@ -583,6 +622,10 @@ export default class Button
 
             // Make the NPC angry after a short delay.
             this.scene.time.delayedCall(1500, () => {this.npc.AngryNPC();})
+
+            // Play a failure sound when the player cannot complete the sale.
+            this.failAudio = this.scene.sound.add('failure');
+            this.failAudio.play();
         }
     }
 
@@ -592,6 +635,10 @@ export default class Button
     {
         // Rejecting the offer makes the NPC angry.
         this.npc.AngryNPC();
+
+        // Play a failure sound when the player rejects the offer.
+        this.failAudio = this.scene.sound.add('failure');
+        this.failAudio.play();
     }
 
 
@@ -605,9 +652,9 @@ export default class Button
         console.log("Haggling with npc")
 
         // FIRST HAGGLE
+        // Request a new price for the first negotiation attempt.
         if (this.npc.haggleCount === 1)
         {
-            // Request a new price from the NPC.
             // await waits for getPrice() to finish before continuing.
             this.npc.price = await this.npc.getPrice();
 
@@ -616,6 +663,7 @@ export default class Button
         }
 
         // SECOND HAGGLE
+        // Request another price if the player negotiates a second time.
         else if (this.npc.haggleCount === 2)
         {
             this.npc.price = await this.npc.getPrice();
@@ -624,6 +672,7 @@ export default class Button
         }
 
         // THIRD HAGGLE
+        // Give the player one final price offer.
         else if (this.npc.haggleCount === 3)
         {
             this.npc.price = await this.npc.getPrice();
@@ -636,6 +685,10 @@ export default class Button
         else if (this.npc.haggleCount === 4)
         {
             this.npc.AngryNPC();
+
+            // Play a failure sound when the player haggles too many times.
+            this.failAudio = this.scene.sound.add('failure');
+            this.failAudio.play();
         }
     }
 }

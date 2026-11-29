@@ -1,4 +1,3 @@
-
 // Reference: https://www.youtube.com/watch?v=ow_Lum-Agbs&t=88s
 
 // FAMILIAR CLASS
@@ -59,7 +58,18 @@ class Familiar {
         // PLAYER INTERACTION
         // Increase affection by 1 whenever the player clicks the familiar.
         this.image.on("pointerdown", () => {
-            this.increase(1);
+
+            // Only increase affection if it is below the maximum value of 10.
+            if (this.affection < 10)
+            {
+                this.increase(1);
+
+                // Play a happy sound when affection increases.
+                this.happyAudio = this.scene.sound.add('happy');
+                this.happyAudio.play();
+            }
+
+            // Display the familiar's current affection level in the console.
             console.log(this.type, "affection:", this.affection);
         });
 
@@ -104,11 +114,21 @@ class Familiar {
     // Decrease affection by the given amount.
     // If affection reaches 0, the familiar leaves the garden.
     lose(amount) {
+
+        // Check whether the familiar has enough affection to lose the requested amount.
         if (this.affection >= amount) {
             this.affection -= amount;
 
+            // Make the familiar leave when affection reaches 0.
             if (this.affection === 0) {
                 this.leave();
+            }
+
+            // Play a sad sound when affection reaches the specified level.
+            if (this.affection === 4 && 3 && 2 && 1 && 0)
+            {
+                this.whining = this.scene.sound.add('sad');
+                this.whining.play();
             }
 
             return true;
@@ -383,6 +403,10 @@ class Familiar {
 
                     if (watered) {
                         console.log("Waterer watered a crop!");
+
+                        // Play a watering sound when the familiar waters a crop.
+                        this.water = this.scene.sound.add('drip');
+                        this.water.play();
                     }
                     else {
                         // Release the crop if it cannot be watered.
@@ -462,6 +486,10 @@ class Familiar {
                 // Attempt to plant the crop in the assigned plot.
                 if (crop.plantInPlot(plot)) {
                     console.log("Familiar planted a crop!");
+
+                    // Play a planting sound when the familiar plants a seed.
+                    this.plantAudio = this.scene.sound.add('fill');
+                    this.plantAudio.play();
                 }
                 else {
                     console.log("Could not plant crop.");

@@ -1,5 +1,4 @@
-
-// L-systems to animate plant growth
+// L-systems are used to create and animate plant growth.
 // References:
 // https://www.youtube.com/watch?v=TOPxa1xIG5Q
 // https://www.youtube.com/watch?v=3Mu0--aGfqg
@@ -15,14 +14,14 @@ export default class LSystem {
         this.y = y;
 
         // Set the length of each stem segment.
-        // Use the provided value, or default to 4.
+        // Use the provided value, or default to 2.
         if (options.len !== undefined)
         {
             this.len = options.len;
         }
         else
         {
-            this.len = 4;
+            this.len = 2;
         }
 
         // Set the angle used when drawing branches.
@@ -86,6 +85,10 @@ export default class LSystem {
             {
                 // Generate and start growing the next generation.
                 this.grow();
+
+                // Play the watering sound when the crop grows.
+                this.water = this.scene.sound.add('drip');
+                this.water.play();
             }
             // Harvest the crop once it reaches its maximum generation.
             else if (this.currGen >= this.maxGen && this.growthPercent >= 1 && this.onHarvest)
@@ -102,7 +105,7 @@ export default class LSystem {
         // F represents a stem segment.
         // + and - rotate the drawing direction.
         // [ and ] save and restore the drawing position.
-        // C, D, B and E represent flowers.
+        // C, D and B represent different flower types.
         //
         // Parentheses mark the instructions that should be animated
         // during the current growth stage.
@@ -348,13 +351,14 @@ export default class LSystem {
             // + rotates the drawing direction.
             else if (c === "+")
             {
-                // Interpolate the rotation so the branch gradually turns.
+                // Rotate the branch by the crop's angle.
+                // lerpT controls how much of the rotation is applied during growth.
                 d -= this.ang * lerpT;
             }
             // - rotates the drawing direction in the opposite direction.
             else if (c === "-")
             {
-                // Interpolate the rotation so the branch gradually turns.
+                // Rotate the branch in the opposite direction.
                 d += this.ang * lerpT;
             }
             // [ saves the current drawing position and direction.
