@@ -131,6 +131,10 @@ function preload()
     this.load.image('Garden', 'Images/Container/Garden.png');
 
 
+    // TUTORIAL
+    this.load.image('Garden', 'Images/Container/Tutorial.png');
+    
+
     // INVENTORY
     this.load.image('Inventory', 'Images/Container/Inventory.png');
 

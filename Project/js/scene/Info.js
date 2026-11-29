@@ -1,4 +1,3 @@
-
 // INTRO MENU
 
 // IMPORTS
@@ -9,7 +8,8 @@ import Button from "../Button.js";
 export default class Menu extends Phaser.Scene {
 
     constructor() {
-        // Assign a unique key to this scene so Phaser can identify it.
+        // Call the Phaser.Scene constructor and assign a unique key to this scene.
+        // Other scenes can use this key to launch, pause, or stop this scene.
         super({ key: "Info" });
     }
 
@@ -33,6 +33,7 @@ export default class Menu extends Phaser.Scene {
 
         // BACKGROUND
         // Add the introduction background image at the centre of the screen.
+        // this.add.image() creates and adds an image Game Object to the scene.
         this.IntroBG = this.add.image(480, 300, "Introduction");
 
         // Resize the background to fit the 960 x 600 game screen.
@@ -42,6 +43,8 @@ export default class Menu extends Phaser.Scene {
         this.IntroBG.setDepth(1);
 
         // Add the main title to the screen.
+        // The first two values determine its x and y position.
+        // The object inside {} controls the text's appearance.
         this.title = this.add.text(480, 60, "Welcome to Blackbriar Grove!", 
             { 
                 fontFamily: "Silkscreen",
@@ -53,11 +56,12 @@ export default class Menu extends Phaser.Scene {
         );
 
         // Set the title's origin to its centre.
+        // This makes the text align around its position instead of starting there.
         this.title.setOrigin(.5);
 
         // Set the title's depth.
         this.title.setDepth(1);
-        
+
         // INTRO TEXT
         // Store the introduction message in a variable.
         // The + operator joins the two strings together.
@@ -219,13 +223,13 @@ export default class Menu extends Phaser.Scene {
         // BUTTONS
         // Create the Play button.
         // Its position is (480, 535), with a size of 125 x 40.
-        // "start" identifies the button action.
+        // "return" identifies the button action in the Button class.
         // "Play" is its normal image and "PlayOn" is its hover image.
-        this.StartGame = new Button(this, 480, 535, 125, 40, "start", null, "Play", "PlayOn");
+        this.StartGame = new Button(this, 480, 535, 125, 40, "return", null, "Play", "PlayOn");
 
         // Create the Menu button.
         // Its position is (60, 35), with a size of 100 x 50.
-        // "menu" identifies the button action.
+        // "menu" identifies the button action in the Button class.
         // "Menu" is its normal image and "MenuOn" is its hover image.
         this.Info = new Button(this, 60, 35, 100, 50, "menu", null, "Menu", "MenuOn");
     }

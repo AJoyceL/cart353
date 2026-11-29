@@ -148,16 +148,16 @@ export default class Shop extends Phaser.Scene {
         // Check the player's yesCount value in the registry.
         // If it is below 5, the last three seed buttons are hidden.
         // The "|| 0" means that if yesCount has no value, it uses 0 instead.
-        // if ((this.registry.get("yesCount") || 0) < 5)
-        // {
-        //     // Start at index 3 and go through index 5.
-        //     // These are the Hemlock, Yarrow, and Fairy Cup buttons.
-        //     for (let i = 3; i < 6; i++)
-        //     {
-        //         // Hide each of the three buttons until they are unlocked.
-        //         this.buySeeds[i].image.setVisible(false);
+        if ((this.registry.get("yesCount") || 0) < 5)
+        {
+            // Start at index 3 and go through index 5.
+            // These are the Hemlock, Yarrow, and Fairy Cup buttons.
+            for (let i = 3; i < 6; i++)
+            {
+                // Hide each of the three buttons until they are unlocked.
+                this.buySeeds[i].image.setVisible(false);
 
-        //     }
-        // }
+            }
+        }
     }
 }
