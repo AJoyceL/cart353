@@ -30,6 +30,8 @@ class Familiar {
         // Create a sprite using the familiar's starting texture.
         // The texture name is built using the familiar's number.
         this.image = scene.add.sprite(x, y, this.number + "_Lsit");
+
+        // Set the sprite's display size, depth, and interactivity.
         this.image.setDisplaySize(50, 50);
         this.image.setDepth(10);
         this.image.setInteractive();
@@ -67,6 +69,15 @@ class Familiar {
                 // Play a happy sound when affection increases.
                 this.happyAudio = this.scene.sound.add('happy');
                 this.happyAudio.play();
+
+                // Remove the affection tutorial when the player pets the familiar.
+                if (scene.tutorial4) {
+                    scene.tutorial4.destroy();
+                }
+
+                if (scene.tutorialText5) {
+                    scene.tutorialText5.destroy();
+                }
             }
 
             // Display the familiar's current affection level in the console.
@@ -75,12 +86,16 @@ class Familiar {
 
 
         // AFFECTION TIMER
-        // Decrease affection by 1 every 30 seconds.
-        // The loop option makes the timer repeat continuously.
+        // Each familiar has its own timer.
+        // When the timer reaches 30 seconds, its affection decreases by 1.
+        // The timer repeats until the familiar leaves the garden.
         this.timer = this.scene.time.addEvent({
             delay: 30000,
             callback: () => {
+
+                // Call the lose() function when the timer reaches its delay.
                 this.lose(1);
+
                 console.log("Losing affection:", this.type, this.affection);
             },
             loop: true
@@ -88,7 +103,10 @@ class Familiar {
 
 
         // START FAMILIAR BEHAVIOUR
-        // Choose the familiar's starting behaviour based on its type.
+        // Each familiar has a different role:
+        // - Planter: searches for seeds and plants them.
+        // - Waterer: searches for growing crops and waters them.
+        // - Wanderer: moves around the garden without completing tasks.
         if (this.type === "planter") {
             this.destination();
         }
@@ -124,11 +142,36 @@ class Familiar {
                 this.leave();
             }
 
-            // Play a sad sound when affection reaches the specified level.
+            // Play a sad sound when the familiar's affection reaches the specified level.
             if (this.affection === 4 && 3 && 2 && 1 && 0)
             {
                 this.whining = this.scene.sound.add('sad');
                 this.whining.play();
+            }
+
+            // TUTORIAL
+            // Shows the tutorial only the first time affection decreases.
+            if (!this.scene.affectionTutorialShown)
+            {
+                // Mark the tutorial as shown so it does not appear again.
+                this.scene.affectionTutorialShown = true;
+
+                // Create the tutorial background.
+                this.scene.tutorial4 = this.scene.add.image(480, 400, "Tutorial");
+                this.scene.tutorial4.setDisplaySize(300, 120);
+                this.scene.tutorial4.setDepth(200);
+
+                // Display instructions reminding the player to pet their familiars.
+                this.scene.tutorialText5 = this.scene.add.text(480, 400,
+                    "Don't forget to pet your familiars to keep their affection up!",
+                    {
+                        fontSize: "20px",
+                        fontFamily: "Silkscreen",
+                        color: "#1A1E29",
+                        align: "justify",
+                        wordWrap: { width: 240 }
+                    }
+                ).setDepth(201).setOrigin(.5);
             }
 
             return true;
@@ -167,6 +210,8 @@ class Familiar {
             return;
         }
 
+        // Array.find() searches through the crops array and returns
+        // the first crop that matches all the conditions.
         // Find a seed that:
         // - Still exists.
         // - Has not been planted.
@@ -179,7 +224,8 @@ class Familiar {
             !crop.isHarvested
         );
 
-        // Find the first plot that is not currently occupied.
+        // Searches through the plots array and returns the first
+        // plot that is not occupied by another crop.
         const plot = this.scene.plots.find(plot => !plot.occupied);
 
         // Continue only if both a seed and an available plot are found.
@@ -217,6 +263,7 @@ class Familiar {
             return;
         }
 
+        // Array.find() searches for the first crop that matches all the conditions.
         // Find a crop that:
         // - Still exists.
         // - Has been planted.
@@ -270,7 +317,9 @@ class Familiar {
         this.targetX = Phaser.Math.Between(50, 910);
         this.targetY = Phaser.Math.Between(50, 350);
 
-        // Wait for a random amount of time before choosing another task.
+        // delayedCall() waits before running the callback function.
+        // This gives the familiar a short break before choosing
+        // another random destination or returning to its assigned task.
         this.scene.time.delayedCall(
             Phaser.Math.Between(1500, 3000),
             () => {
@@ -309,7 +358,7 @@ class Familiar {
         const dx = this.targetX - this.image.x;
         const dy = this.targetY - this.image.y;
 
-        // Calculate the total distance using the Pythagorean theorem.
+        // Calculate the total straight-line distance using the Pythagorean theorem.
         const distance = Math.sqrt(dx * dx + dy * dy);
 
 
@@ -330,6 +379,7 @@ class Familiar {
             this.image.setTexture(this.number + "_" + this.facing + "move");
 
             // Adjust movement speed based on affection.
+            // At 10 affection, the familiar moves at its normal speed.
             // Lower affection means the familiar moves more slowly.
             const currentSpeed = this.speed * (this.affection / 10);
 
@@ -389,7 +439,8 @@ class Familiar {
                 crop.y
             );
 
-            // Start watering or harvest the crop when the familiar is close enough.
+            // The familiar must be within 30 pixels of the crop
+            // before it can interact with it.
             if (cropDistance <= 30) {
 
                 // If the crop is fully grown, harvest it instead of watering it.
@@ -448,6 +499,9 @@ class Familiar {
             return;
         }
 
+        // The planter has two task phases:
+        // 1. "crop": Move towards the selected seed.
+        // 2. "plot": Carry the seed towards the selected garden plot.
         // Check whether the familiar has reached its assigned seed.
         if (this.task.phase === "crop" && distance <= 3) {
 
@@ -462,7 +516,8 @@ class Familiar {
         // CARRY SEED TO PLOT
         if (this.task.phase === "plot") {
 
-            // Keep the seed positioned beside the familiar while it moves.
+            // Updates the seed's position while the familiar carries it.
+            // This makes the seed appear to follow the familiar.
             this.task.crop.setPosition(this.image.x + 25, this.image.y);
 
             // Calculate the distance between the familiar and its assigned plot.

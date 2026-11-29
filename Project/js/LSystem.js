@@ -6,6 +6,8 @@
 
 export default class LSystem {
 
+    // CONSTRUCTOR
+    // Creates a new plant using its position and growth settings.
     constructor(scene, x, y, options = {})
     {
         // Store the Phaser scene and the plant's starting position.
@@ -89,10 +91,20 @@ export default class LSystem {
                 // Play the watering sound when the crop grows.
                 this.water = this.scene.sound.add('drip');
                 this.water.play();
+
+                // Remove the watering tutorial after the player clicks a crop.
+                if (scene.tutorial2) {
+                    scene.tutorial2.destroy();
+                }
+
+                if (scene.tutorialText3) {
+                    scene.tutorialText3.destroy();
+                }
             }
             // Harvest the crop once it reaches its maximum generation.
             else if (this.currGen >= this.maxGen && this.growthPercent >= 1 && this.onHarvest)
             {
+                // Call the harvest function provided by the Garden scene.
                 this.onHarvest();
             }
         });
@@ -237,6 +249,7 @@ export default class LSystem {
 
 
     // UPDATE THE GROWTH ANIMATION
+    // Called by the Garden scene to update the plant's growth.
     update(delta)
     {
         // Check if the current generation is still growing.
@@ -364,11 +377,13 @@ export default class LSystem {
             // [ saves the current drawing position and direction.
             else if (c === "[")
             {
+                // Save the current coordinates and angle on the stack.
                 stack.push({ x: x, y: y, d: d });
             }
             // ] returns to the most recently saved drawing position and direction.
             else if (c === "]")
             {
+                // Remove the most recently saved position from the stack.
                 const previous = stack.pop();
 
                 // Restore the saved position if one exists.

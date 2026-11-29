@@ -124,18 +124,22 @@ const game = new Phaser.Game(config);
 function preload()
 {
     // BACKGROUND
+    // Loads the garden background image.
     this.load.image('GardenBG', 'Images/Background/GardenBG.png');
 
 
     // GARDEN PLOT
+    // Loads the image used as the garden's background.
     this.load.image('Garden', 'Images/Container/Garden.png');
 
 
     // TUTORIAL
-    this.load.image('Garden', 'Images/Container/Tutorial.png');
-    
+    // Loads the background image used for tutorial messages.
+    this.load.image('Tutorial', 'Images/Container/Tutorial.png');
+
 
     // INVENTORY
+    // Loads the inventory background image.
     this.load.image('Inventory', 'Images/Container/Inventory.png');
 
 
@@ -183,7 +187,7 @@ function preload()
 
 
     // OPTION WIDGET
-    // Loads the information button.
+    // Loads the information button and its hover image.
     this.load.image('Info', 'Images/Button/Info.png');
     this.load.image('InfoOn', 'Images/Button/InfoOn.png');
 
@@ -287,6 +291,24 @@ function create()
     this.gardenBG.setDepth(0); // Places the background behind other objects.
 
 
+    // TUTORIAL
+    // Creates the first tutorial message shown when the garden starts.
+    this.tutorial1 = this.add.image(480, 300, "Tutorial");
+    this.tutorial1.setDisplaySize(300, 120);
+    this.tutorial1.setDepth(200);
+
+    this.tutorialText1 = this.add.text(480, 300,
+        "Start by heading to the shop and purchase seeds.",
+        {
+            fontSize: "20px",
+            fontFamily: "Silkscreen",
+            color: "#1A1E29",
+            align: "justify",
+            wordWrap: { width: 240}
+        }
+    ).setDepth(201).setOrigin(.5);
+
+
     // GRID
     // Creates the garden area and its grid.
     this.garden = this.add.image(480, 200, "Garden");
@@ -336,20 +358,22 @@ function create()
     // Creates a seed and adds it to the garden.
     this.addSeed = (type) =>
     {
+        // Create a seed object using the selected crop type.
         const seed = Seed.createSeed(this, type);
 
         // Continue only if the seed was successfully created.
         if (seed)
         {
-            // Stores the seed's original position
+            // Store the seed's original position.
+            // This allows it to return to the seed bank if dropped in an invalid location.
             seed.circle.originalX = seed.circle.x;
             seed.circle.originalY = seed.circle.y;
 
-            // Increases the counter when a new seed is purchased.
+            // Increase the counter when a new seed is purchased.
             this.seedCounts[type]++;
             this.seedCountTexts[type].setText(this.seedCounts[type]);
 
-            // Makes the new seed draggable by the player.
+            // Make the new seed draggable by the player.
             makeDraggable(seed.circle, this);
 
             // CROP INFORMATION
@@ -382,20 +406,21 @@ function create()
                     infoImg = "TxtFairyCup";
                 }
                 else {
-                    return; // Stop if the seed type does not match an available crop.
+                    // Stop if the seed type does not match an available crop.
+                    return;
                 }
 
-                // Creates the crop information image near the bottom of the garden.
+                // Create the crop information image near the bottom of the garden.
                 this.cropInfoText = this.add.image(480, 420, infoImg);
-                this.cropInfoText.setDepth(10); // Places the information above other objects.
+                this.cropInfoText.setDepth(10);
 
-                // Removes the image after it has been visible for 10 seconds.
+                // Remove the image after it has been visible for 10 seconds.
                 this.time.delayedCall(10000, () => {
                     this.cropInfoText.destroy();
                 });
-                
 
-                // Adjusts the image size depending on the selected crop type.
+
+                // Adjust the image size depending on the selected crop type.
                 if (seed.circle.type === "6") {
                     this.cropInfoText.setDisplaySize(550, 100);
                 }
@@ -419,6 +444,7 @@ function create()
     this.seedCounts = {};
     this.seedCountTexts = {};
 
+    // Stores the type and screen position for each seed counter.
     const seedCount = [
         { type: 1, x: 85, y: 150 },
         { type: 2, x: 85, y: 200 },
@@ -428,9 +454,13 @@ function create()
         { type: 6, x: 135, y: 250 }
     ];
 
+    // Loop through the list to create a counter for every seed type.
     seedCount.forEach(seed => {
+
+        // Initialize each seed counter at zero.
         this.seedCounts[seed.type] = 0;
 
+        // Create the text object that displays the current seed quantity.
         this.seedCountTexts[seed.type] = this.add.text(
             seed.x, seed.y, "0",
             {
@@ -460,8 +490,20 @@ function create()
     this.wallet = new Wallet(this, 885, 40);
 
     // Refreshes the wallet display whenever the Garden scene resumes.
+    // This event is triggered when the player returns from another scene, such as the Shop.
     this.events.on("resume", () => {
         this.wallet.update();
+
+        // Displays a message reminding the player to plant purchased seeds.
+        this.tutorialText2 = this.add.text(480, 300, "Drag and drop them into the garden plot!",
+            {
+                fontSize: "20px",
+                fontFamily: "Silkscreen",
+                color: "#1A1E29",
+                align: "justify",
+                wordWrap: { width: 240 }
+            }
+        ).setDepth(201).setOrigin(.5);
     });
 
 
@@ -501,13 +543,30 @@ function create()
     // Hides the NPC button when the scene first starts.
     this.npcButton.image.visible = false;
 
-    // Waits five seconds before making the NPC button visible.
-    this.time.delayedCall(5000, () => {
+    // Waits 20 seconds before making the NPC button visible.
+    this.time.delayedCall(20000, () => {
         this.npcBtnAvailable = true;
         this.npcButton.image.visible = true;
 
         // Updates the button's appearance.
         this.npcButton.NPCBtnState();
+
+        // Displays a tutorial explaining how NPC interactions work.
+        this.tutorial3 = this.add.image(800, 200, "Tutorial");
+        this.tutorial3.setDisplaySize(300, 200);
+        this.tutorial3.setDepth(200);
+
+        this.tutorialText4 = this.add.text(800, 200,
+            "Careful when replying to residents.\n" +
+            "Disapoint them too often and they'll stop visiting!",
+            {
+                fontSize: "20px",
+                fontFamily: "Silkscreen",
+                color: "#1A1E29",
+                align: "justify",
+                wordWrap: { width: 240}
+            }
+        ).setDepth(201).setOrigin(.5);
     });
 
 
@@ -569,6 +628,8 @@ function update(time, delta)
     // CROP L-SYSTEM UPDATE
     // Updates the growth animation of every planted crop.
     this.crops.forEach(crop => {
+
+        // Only update crops that currently have an L-System plant.
         if (crop.plant) {
             crop.plant.update(delta);
         }
@@ -627,33 +688,33 @@ function makeDraggable(gameObject, scene, enableLogs = false)
             return false;
         }
 
-        // Decreases the seed counter when the seed is planted.
+        // Decrease the seed counter when the seed is planted.
         scene.seedCounts[gameObject.type]--;
         scene.seedCountTexts[gameObject.type].setText(
             scene.seedCounts[gameObject.type]
         );
 
-        // Moves the seed to the center of the selected plot.
+        // Move the seed to the center of the selected plot.
         gameObject.setPosition(plot.x, plot.y);
 
-        // Marks the plot as occupied and stores it as this crop's plot.
+        // Mark the plot as occupied and store it as this crop's plot.
         plot.occupied = true;
         plantedPlot = plot;
 
-        // Updates the crop's growth state.
+        // Update the crop's growth state.
         planted = true;
         fullyGrown = false;
         growthStage = 1;
 
-        // Updates the public state so familiars know the crop has been planted.
+        // Update the public state so familiars know the crop has been planted.
         gameObject.isPlanted = true;
         gameObject.isHarvested = false;
         gameObject.isFullyGrown = false;
 
-        // Hides the original seed sprite after planting.
+        // Hide the original seed sprite after planting.
         gameObject.setVisible(false);
 
-        // Creates the L-System that generates the plant's visual growth.
+        // Create the L-System that generates the plant's visual growth.
         this.plant = new LSystem(scene, plot.x, plot.y, {
             len: 4, // Sets the initial branch length.
             ang: 25, // Sets the angle between branches.
@@ -662,23 +723,23 @@ function makeDraggable(gameObject, scene, enableLogs = false)
 
         // CONNECT L-SYSTEM TO CROP GROWTH AND HARVESTING
 
-        // Updates the crop's state when the L-System finishes growing.
+        // Update the crop's state when the L-System finishes growing.
         gameObject.plant.onFullyGrown = () => {
             fullyGrown = true;
             gameObject.isFullyGrown = true;
         };
 
-        // Connects the L-System's harvest event to the harvesting function.
+        // Connect the L-System's harvest event to the harvesting function.
         gameObject.plant.onHarvest = harvestCrop;
 
-        // Generates the first stage of plant growth.
+        // Generate the first stage of plant growth.
         gameObject.plant.grow();
 
-        // Plays a sound when a familiar plants a seed.
+        // Play a sound when a familiar plants a seed.
         this.plantAudio = this.scene.sound.add('fill');
         this.plantAudio.play();
 
-        // Confirms that the seed was successfully planted.
+        // Confirm that the seed was successfully planted.
         return true;
     };
 
@@ -692,23 +753,23 @@ function makeDraggable(gameObject, scene, enableLogs = false)
             return false;
         }
 
-        // Marks the crop as currently being watered.
+        // Mark the crop as currently being watered.
         familiarWatering = true;
 
-        // Advances the crop's growth stage and updates its L-System.
+        // Advance the crop's growth stage and update its L-System.
         growthStage++;
         gameObject.plant.grow();
 
-        // Allows the crop to be watered again.
+        // Allow the crop to be watered again.
         familiarWatering = false;
 
-        // Checks whether the crop has reached its final growth stage.
+        // Check whether the crop has reached its final growth stage.
         if (growthStage >= 5) {
             fullyGrown = true;
             gameObject.isFullyGrown = true;
         }
 
-        // Confirms that the crop was successfully watered.
+        // Confirm that the crop was successfully watered.
         return true;
     };
 
@@ -717,22 +778,22 @@ function makeDraggable(gameObject, scene, enableLogs = false)
     // Removes a fully grown crop and updates the player's progress.
     function harvestCrop()
     {
-        // Prevents harvesting before the crop has fully grown.
+        // Prevent harvesting before the crop has fully grown.
         if (!fullyGrown) {
             return;
         }
 
-        // Removes the L-System plant from the scene and clears its reference.
+        // Remove the L-System plant from the scene and clear its reference.
         gameObject.plant.destroy();
         gameObject.plant = null;
 
-        // Hides the original seed image and prevents further interaction with it.
+        // Hide the original seed image and prevent further interaction with it.
         gameObject.setVisible(false);
         gameObject.disableInteractive();
 
 
         // FREE THE PLOT
-        // Makes the plot available for another seed after harvesting.
+        // Make the plot available for another seed after harvesting.
         if (plantedPlot) {
             plantedPlot.occupied = false;
             plantedPlot = null;
@@ -740,27 +801,27 @@ function makeDraggable(gameObject, scene, enableLogs = false)
 
 
         // RESET CROP STATES
-        // Resets the crop so it no longer appears to be growing.
+        // Reset the crop so it no longer appears to be growing.
         planted = false;
         fullyGrown = false;
         gameObject.isPlanted = false;
         gameObject.isFullyGrown = false;
         growthStage = 0;
 
-        // Marks the crop as harvested.
+        // Mark the crop as harvested.
         gameObject.isHarvested = true;
 
 
         // UPDATE MAGIC
-        // Increases the player's magic level whenever a crop is harvested.
+        // Increase the player's magic level whenever a crop is harvested.
         scene.magicCount++;
 
-        // Updates the magic counter displayed on the screen.
+        // Update the magic counter displayed on the screen.
         scene.magicBar.text.setText("Magic: " + scene.magicCount);
 
 
         // CREATE PLANTER FAMILIAR
-        // Creates a planter familiar when the player reaches 10 magic points.
+        // Creates a planter familiar when the player reaches 20 magic points.
         if (scene.magicCount >= 20 && !scene.planterCreated) {
             scene.planterCreated = true;
             scene.familiars.push(new Familiar(scene, 700, 50, "planter", 1));
@@ -768,7 +829,7 @@ function makeDraggable(gameObject, scene, enableLogs = false)
 
 
         // CREATE WATERER FAMILIAR
-        // Creates a waterer familiar when the player reaches 20 magic points.
+        // Creates a waterer familiar when the player reaches 40 magic points.
         if (scene.magicCount >= 40 && !scene.watererCreated) {
             scene.watererCreated = true;
             scene.familiars.push(new Familiar(scene, 700, 50, "waterer", 2));
@@ -782,14 +843,14 @@ function makeDraggable(gameObject, scene, enableLogs = false)
         // Only update the inventory if the crop type is between 1 and 6.
         if (type >= 1 && type <= 6)
         {
-            // Adds one to the matching crop counter.
+            // Add one to the matching crop counter.
             CropCount.add(type - 1, 1);
 
-            // Refreshes the displayed crop count.
+            // Refresh the displayed crop count.
             scene[`type${type}Text`].update();
         }
 
-        // Plays a sound when the crop is harvested.
+        // Play a sound when the crop is harvested.
         this.cutCrop = this.scene.sound.add('cut');
         this.cutCrop.play();
 
@@ -803,17 +864,17 @@ function makeDraggable(gameObject, scene, enableLogs = false)
     {
         log(`[makeDraggable:onDrag] invoked for game object: ${gameObject.name}`);
 
-        // Makes sure this function only moves the object it was created for.
+        // Make sure this function only moves the object it was created for.
         if (dragObject !== gameObject) {
             return;
         }
 
-        // Prevents the player from moving a planted crop while it is still growing.
+        // Prevent the player from moving a planted crop while it is still growing.
         if (planted && !fullyGrown) {
             return;
         }
 
-        // Updates the object's position to follow the pointer.
+        // Update the object's position to follow the pointer.
         gameObject.setPosition(dragX, dragY);
     }
 
@@ -827,7 +888,7 @@ function makeDraggable(gameObject, scene, enableLogs = false)
         // FIND THE PLOT CONTAINING THE CROP
         // Reference: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find
 
-        // Searches the plots array for a plot containing the dropped object's position.
+        // Search the plots array for a plot containing the dropped object's position.
         const plot = scene.plots.find(plot =>
             plot.contains(gameObject.x, gameObject.y)
         );
@@ -835,18 +896,21 @@ function makeDraggable(gameObject, scene, enableLogs = false)
 
         // CHECK WHETHER THE DROP LOCATION IS VALID
 
+        // If the object was not dropped inside a plot, return it to its original position.
         if (!plot) {
             console.log("Crop was not dropped over a plot.");
 
-            // Returns seed to its original position
+            // Returns seed to its original position.
             gameObject.setPosition(gameObject.originalX, gameObject.originalY);
         }
+        // If the selected plot is occupied, return the seed to its original position.
         else if (plot.occupied) {
             console.log("This plot is already occupied.");
-                    
-            // Returns seed to its original position
+
+            // Returns seed to its original position.
             gameObject.setPosition(gameObject.originalX, gameObject.originalY);
         }
+        // Prevent the player from planting a crop that is already planted.
         else if (planted) {
             console.log("This crop is already planted.");
         }
@@ -855,17 +919,45 @@ function makeDraggable(gameObject, scene, enableLogs = false)
             // Moves the seed to the center of the plot and starts its growth.
             gameObject.plantInPlot(plot);
 
+            // Removes the first tutorial when the player successfully plants a seed.
+            if (scene.tutorial1) {
+                scene.tutorial1.destroy();
+            }
+
+            if (scene.tutorialText2) {
+                scene.tutorialText2.destroy();
+            }
+
+            // Creates the second tutorial image.
+            scene.tutorial2 = scene.add.image(800, 200, "Tutorial");
+            scene.tutorial2.setDisplaySize(300, 120);
+            scene.tutorial2.setDepth(200);
+
+            // Creates the third tutorial message.
+            scene.tutorialText3 = scene.add.text(800, 200,
+                "Click to water and grow your crops",
+                {
+                    fontSize: "20px",
+                    fontFamily: "Silkscreen",
+                    color: "#1A1E29",
+                    align: "justify",
+                    wordWrap: { width: 240 },
+                    lineSpacing: 2
+                }
+            ).setDepth(201).setOrigin(.5);
+
+
             // Stops a planter familiar from carrying a seed after it has been planted.
             scene.familiars.forEach(familiar => {
                 if (familiar.type === "planter" &&
                     familiar.task &&
                     familiar.task.crop === gameObject) {
 
-                    // Releases the seed and clears the familiar's current task.
+                    // Release the seed and clear the familiar's current task.
                     gameObject.isBeingCarried = false;
                     familiar.task = null;
 
-                    // Gives the familiar a new destination.
+                    // Give the familiar a new destination.
                     familiar.destination();
                 }
             });
@@ -909,6 +1001,7 @@ function makeDraggable(gameObject, scene, enableLogs = false)
     scene.input.on(Phaser.Input.Events.DRAG, onDrag);
 
     // Calls stopDrag when the player releases the dragged object.
+    // Checks the dragged object so this handler only affects its own game object.
     scene.input.on(Phaser.Input.Events.DRAG_END, (pointer, dragObject) => {
         if (dragObject === gameObject) {
             stopDrag(pointer);
