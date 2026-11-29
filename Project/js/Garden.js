@@ -337,6 +337,10 @@ function create()
         // Continue only if the seed was successfully created.
         if (seed)
         {
+            // Stores the seed's original position
+            seed.circle.originalX = seed.circle.x;
+            seed.circle.originalY = seed.circle.y;
+
             // Increases the counter when a new seed is purchased.
             this.seedCounts[type]++;
             this.seedCountTexts[type].setText(this.seedCounts[type]);
@@ -829,9 +833,15 @@ function makeDraggable(gameObject, scene, enableLogs = false)
 
         if (!plot) {
             console.log("Crop was not dropped over a plot.");
+
+            // Returns seed to its original position
+            gameObject.setPosition(gameObject.originalX, gameObject.originalY);
         }
         else if (plot.occupied) {
             console.log("This plot is already occupied.");
+                    
+            // Returns seed to its original position
+            gameObject.setPosition(gameObject.originalX, gameObject.originalY);
         }
         else if (planted) {
             console.log("This crop is already planted.");
