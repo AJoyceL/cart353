@@ -72,3 +72,7 @@ Blackbriar herbologist is a cozy gadening sim where you play as a herbologist gr
 ## AI Acknowledgement
 - Use of AI for mistake location, explanation, writing comments and script clean up.
 
+## To Do
+- if player stop drag seed, make it return to seedBank.
+- add seed count in seedBank
+- fix reset scene when returning from intro page
