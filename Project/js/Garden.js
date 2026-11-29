@@ -337,6 +337,10 @@ function create()
         // Continue only if the seed was successfully created.
         if (seed)
         {
+            // Increases the counter when a new seed is purchased.
+            this.seedCounts[type]++;
+            this.seedCountTexts[type].setText(this.seedCounts[type]);
+
             // Makes the new seed draggable by the player.
             makeDraggable(seed.circle, this);
 
@@ -400,6 +404,34 @@ function create()
     this.seedBank = this.add.image(100, 200, "SeedBank");
     this.seedBank.setDisplaySize(125, 175);
     this.seedBank.setDepth(1);
+
+
+    // SEED COUNTERS
+    // Displays how many seeds of each type the player owns.
+    this.seedCounts = {};
+    this.seedCountTexts = {};
+
+    const seedCount = [
+        { type: 1, x: 85, y: 150 },
+        { type: 2, x: 85, y: 200 },
+        { type: 3, x: 85, y: 250 },
+        { type: 4, x: 135, y: 150 },
+        { type: 5, x: 135, y: 200 },
+        { type: 6, x: 135, y: 250 }
+    ];
+
+    seedCount.forEach(seed => {
+        this.seedCounts[seed.type] = 0;
+
+        this.seedCountTexts[seed.type] = this.add.text(
+            seed.x, seed.y, "0",
+            {
+                fontSize: "16px",
+                fontFamily: "Silkscreen",
+                color: "#1A1E29",
+            }
+        ).setOrigin(0.5).setDepth(10);
+    });
 
 
     // CROP COUNTERS
@@ -586,6 +618,12 @@ function makeDraggable(gameObject, scene, enableLogs = false)
         if (planted || plot.occupied) {
             return false;
         }
+
+        // Decreases the seed counter when the seed is planted.
+        scene.seedCounts[gameObject.type]--;
+        scene.seedCountTexts[gameObject.type].setText(
+            scene.seedCounts[gameObject.type]
+        );
 
         // Moves the seed to the center of the selected plot.
         gameObject.setPosition(plot.x, plot.y);
