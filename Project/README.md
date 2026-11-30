@@ -37,6 +37,8 @@ Blackbriar herbologist is a cozy gadening sim where you play as a herbologist gr
 - Shop Page
 ![shop](Images/Screenshot/ShopPage.png)
 
+
+
 ## Code Attribution
 
 - This project uses [Phaser](https://docs.phaser.io/api-documentation/api-documentation).
@@ -52,6 +54,7 @@ Blackbriar herbologist is a cozy gadening sim where you play as a herbologist gr
 - [Load Audio](https://phaser.io/oss/examples/v4.1.0/loader/audio/view/load-audio).
 
 
+
 ## Audio Attribution
 - [Coin Pickup](https://freesound.org/people/Davidsraba/sounds/347174/).
 - [Coin Sound](https://freesound.org/people/BeezleFM/sounds/512131/).
@@ -62,17 +65,15 @@ Blackbriar herbologist is a cozy gadening sim where you play as a herbologist gr
 - [Cut Grass Sound](https://freesound.org/people/Kreastricon62/sounds/327894/).
 -[ Sad Sound](https://freesound.org/people/Jerimee/sounds/527529/).
 - [Happy Sound](https://freesound.org/people/shinephoenixstormcrow/sounds/337049/).
-- 
+- [Huh Sound](https://freesound.org/people/plasterbrain/sounds/399093/).
+
+
 
 ## Art Attribution
 - All sprites / images are my own work.
 - Familiar sprites are from [Pinterest](https://ca.pinterest.com/pin/784541197633401043/).
 
 
+
 ## AI Acknowledgement
 - Use of AI for mistake location, explanation, writing comments and script clean up.
-
-## To Do
-- if player stop drag seed, make it return to seedBank.
-- add seed count in seedBank
-- fix reset scene when returning from intro page

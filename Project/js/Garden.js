@@ -269,6 +269,7 @@ function preload()
     this.load.audio('sad', 'Sound/Sad.wav');
     this.load.audio('cut', 'Sound/Cut.wav');
     this.load.audio('happy', 'Sound/Happy.mp3');
+    this.load.audio('huh', 'Sound/Huh.flac');
 }
 
 
@@ -292,10 +293,16 @@ function create()
 
 
     // TUTORIAL
+    // These flags track whether the planting and watering tutorials have appeared.
+    // They prevent the same tutorial from appearing repeatedly.
+    this.plantingTutorial = false;
+    this.wateringTutorial = false;
+    this.affectionTutorial = false;
+
     // Creates the first tutorial message shown when the garden starts.
-    this.tutorial1 = this.add.image(480, 300, "Tutorial");
-    this.tutorial1.setDisplaySize(300, 120);
-    this.tutorial1.setDepth(200);
+    this.tutorial = this.add.image(480, 300, "Tutorial");
+    this.tutorial.setDisplaySize(300, 120);
+    this.tutorial.setDepth(200);
 
     this.tutorialText1 = this.add.text(480, 300,
         "Start by heading to the shop and purchase seeds.",
@@ -474,6 +481,7 @@ function create()
 
     // CROP COUNTERS
     // Creates the counters showing how many of each crop the player has harvested.
+    // The final number passed to each CropCount identifies its inventory type.
     this.type1Text = new CropCount(this, 145, 530, "0", 0);
     this.type2Text = new CropCount(this, 240, 530, "0", 1);
     this.type3Text = new CropCount(this, 370, 530, "0", 2);
@@ -494,16 +502,28 @@ function create()
     this.events.on("resume", () => {
         this.wallet.update();
 
-        // Displays a message reminding the player to plant purchased seeds.
-        this.tutorialText2 = this.add.text(480, 300, "Drag and drop them into the garden plot!",
-            {
-                fontSize: "20px",
-                fontFamily: "Silkscreen",
-                color: "#1A1E29",
-                align: "justify",
-                wordWrap: { width: 240 }
-            }
-        ).setDepth(201).setOrigin(.5);
+        // Check if the planting tutorial has already been shown.
+        if (!this.plantingTutorial)
+        {
+            // Mark the tutorial as shown so it does not appear again.
+            this.plantingTutorial = true;
+
+            // Display instructions reminding the player to plant purchased seeds.
+            this.tutorial1 = this.add.image(480, 415, "Tutorial");
+            this.tutorial1.setDisplaySize(300, 120);
+            this.tutorial1.setDepth(200);
+
+            this.tutorialText2 = this.add.text(480, 415,
+                "Drag and drop them into the garden plot!",
+                {
+                    fontSize: "20px",
+                    fontFamily: "Silkscreen",
+                    color: "#1A1E29",
+                    align: "justify",
+                    wordWrap: { width: 240 }
+                }
+            ).setDepth(201).setOrigin(.5);
+        }
     });
 
 
@@ -567,6 +587,19 @@ function create()
                 wordWrap: { width: 240}
             }
         ).setDepth(201).setOrigin(.5);
+
+        // Remove the tutorial after five seconds.
+        this.time.delayedCall(5000, () =>
+        {
+            // Remove the NPC tutorial once the player starts interacting with visitors.
+            if (this.tutorial3) {
+                this.tutorial3.destroy();
+            }
+
+            if (this.tutorialText4) {
+                this.tutorialText4.destroy();
+            }
+        })
     });
 
 
@@ -844,6 +877,7 @@ function makeDraggable(gameObject, scene, enableLogs = false)
         if (type >= 1 && type <= 6)
         {
             // Add one to the matching crop counter.
+            // Subtracting 1 converts the crop type into a zero-based inventory index.
             CropCount.add(type - 1, 1);
 
             // Refresh the displayed crop count.
@@ -928,25 +962,33 @@ function makeDraggable(gameObject, scene, enableLogs = false)
                 scene.tutorialText2.destroy();
             }
 
-            // Creates the second tutorial image.
-            scene.tutorial2 = scene.add.image(800, 200, "Tutorial");
-            scene.tutorial2.setDisplaySize(300, 120);
-            scene.tutorial2.setDepth(200);
+            // Check if the watering tutorial has already been shown.
+            if (!scene.wateringTutorial)
+            {
+                // Mark the tutorial as shown so it does not appear again.
+                scene.wateringTutorial = true;
 
-            // Creates the third tutorial message.
-            scene.tutorialText3 = scene.add.text(800, 200,
-                "Click to water and grow your crops",
-                {
-                    fontSize: "20px",
-                    fontFamily: "Silkscreen",
-                    color: "#1A1E29",
-                    align: "justify",
-                    wordWrap: { width: 240 },
-                    lineSpacing: 2
-                }
-            ).setDepth(201).setOrigin(.5);
+                // Creates the second tutorial image.
+                scene.tutorial2 = scene.add.image(800, 200, "Tutorial");
+                scene.tutorial2.setDisplaySize(300, 120);
+                scene.tutorial2.setDepth(200);
+
+                // Creates the watering tutorial message.
+                scene.tutorialText3 = scene.add.text(800, 200,
+                    "Click to water and grow your crops",
+                    {
+                        fontSize: "20px",
+                        fontFamily: "Silkscreen",
+                        color: "#1A1E29",
+                        align: "justify",
+                        wordWrap: { width: 240 },
+                        lineSpacing: 2
+                    }
+                ).setDepth(201).setOrigin(.5);
+            }
 
 
+            // FAMILIAR PLANTING CLEANUP
             // Stops a planter familiar from carrying a seed after it has been planted.
             scene.familiars.forEach(familiar => {
                 if (familiar.type === "planter" &&
@@ -1012,4 +1054,5 @@ function makeDraggable(gameObject, scene, enableLogs = false)
 
 // CLASS SCRIPTS
 // Makes the Familiar class accessible through the global window object.
+// This allows other scripts to create familiar objects using window.Familiar.
 window.Familiar = Familiar;

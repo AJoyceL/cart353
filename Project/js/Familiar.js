@@ -143,18 +143,18 @@ class Familiar {
             }
 
             // Play a sad sound when the familiar's affection reaches the specified level.
-            if (this.affection === 4 && 3 && 2 && 1 && 0)
+            if ([9, 4, 3, 2, 1].includes(this.affection))
             {
-                this.whining = this.scene.sound.add('sad');
-                this.whining.play();
+                this.sadAudio = this.scene.sound.add('sad');
+                this.sadAudio.play();
             }
 
             // TUTORIAL
             // Shows the tutorial only the first time affection decreases.
-            if (!this.scene.affectionTutorialShown)
+            if (!this.scene.affectionTutorial)
             {
                 // Mark the tutorial as shown so it does not appear again.
-                this.scene.affectionTutorialShown = true;
+                this.scene.affectionTutorial = true;
 
                 // Create the tutorial background.
                 this.scene.tutorial4 = this.scene.add.image(480, 400, "Tutorial");

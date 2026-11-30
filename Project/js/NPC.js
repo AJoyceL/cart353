@@ -129,7 +129,7 @@ export default class NPC
     CropObject()
     {
         // List of crops that NPCs can request.
-        const cropNames = ["Sage", "Thyme", "Mugwort", "Hemlock", "Holy Basil", "Fairy Cups"];
+        const cropNames = ["Sage", "Thyme", "Mugwort", "Hemlock", "Yarrow", "Fairy Cups"];
 
         // Gets the number of successful customer interactions from the scene registry.
         const yesCount = this.scene.registry.get("yesCount") || 0;
@@ -161,7 +161,7 @@ export default class NPC
         }
         else if (this.name === "Cat")
         {
-            return "My Master wants" + this.cropAmount + " " + this.crops + ". " + this.price + "$ should do.";
+            return "My Master wants " + this.cropAmount + " " + this.crops + ". " + this.price + "$ should do.";
         }
         else if (this.name === "Cryptid")
         {

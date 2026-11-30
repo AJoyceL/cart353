@@ -98,7 +98,7 @@ export default class Shop extends Phaser.Scene {
             { 
                 fontFamily: "Silkscreen",
                 fontSize: "60px", 
-                fill: "#A89FB5" 
+                fill: "#EDE6D8" 
             }
         ).setOrigin(0.5); // Centre the text around its position.
 

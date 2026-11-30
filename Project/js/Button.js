@@ -111,7 +111,14 @@ export default class Button
             if (this.type === "shop") {
                 this.ShopBtn();
 
-                this.scene.tutorialText1.destroy();
+                // Remove the first tutorial when the player opens the shop.
+                if (scene.tutorial) {
+                    scene.tutorial.destroy();
+                }
+
+                if (scene.tutorialText1) {
+                    scene.tutorialText1.destroy();
+                }
             }
 
             // Return to the garden scene.
@@ -710,6 +717,10 @@ export default class Button
 
             // Display the NPC's updated offer.
             this.npc.dialogue.setText("All right, then for " + this.npc.price + "$?");
+
+            // Play a huh sound when the haggle button becomes pressed.
+            this.huhAudio = this.scene.sound.add('huh');
+            this.huhAudio.play();
         }
 
         // SECOND HAGGLE
@@ -719,6 +730,10 @@ export default class Button
             this.npc.price = await this.npc.getPrice();
 
             this.npc.dialogue.setText("No? Fine, " + this.npc.price + "$ for these.");
+
+            // Play a huh sound when the haggle button becomes pressed.
+            this.huhAudio = this.scene.sound.add('huh');
+            this.huhAudio.play();
         }
 
         // THIRD HAGGLE
@@ -728,6 +743,10 @@ export default class Button
             this.npc.price = await this.npc.getPrice();
 
             this.npc.dialogue.setText("That's my final offer! Take it or leave it. " + this.npc.price + "$.");
+
+            // Play a huh sound when the haggle button becomes pressed.
+            this.huhAudio = this.scene.sound.add('huh');
+            this.huhAudio.play();
         }
 
         // FOURTH HAGGLE
