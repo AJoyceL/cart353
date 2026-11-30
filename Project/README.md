@@ -1,7 +1,7 @@
 # Project
 
 Joyce Angelina Lam
-> For Cart353
+
 ___
 
 - [View Game](https://ajoycel.github.io/cart353/Project/Garden)
