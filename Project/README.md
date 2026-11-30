@@ -1,16 +1,16 @@
 # Project
 
 Joyce Angelina Lam
-For Cart353
+> For Cart353
 ___
 
 - [View Game](https://ajoycel.github.io/cart353/Project/Garden)
 
 ## Description
-> About the Game
+#### About the Game
 Blackbriar herbologist is a cozy gadening sim where you play as a herbologist growing magical plants to sell to the Grove's residents. Plant seeds, water your crops, harvest them, and fulfil residential requests. As your garden gains magic, you can unlock familiars to help you take care of your plants.
 
-> How to Play
+#### How to Play
 1. Buy seeds: open the shop and purchase seeds using your coins.
 2. Plant seeds: drag seeds from your inventory onto an empty plot.
 3. Grow herbs: click on planted herbs to help them grow through their stages.
@@ -20,6 +20,8 @@ Blackbriar herbologist is a cozy gadening sim where you play as a herbologist gr
 7. Manage your garden: use your coins to buy more seeds and continue to help Blackbriar Grove's residents.
 8. Care for your familiars: click on your familiars to increase their affection. Their affection decreases over time, so give them attention to keep them happy and prevent them from leaving ytour garden.
 
+
+___
 
 
 ## Gallery
@@ -37,6 +39,8 @@ Blackbriar herbologist is a cozy gadening sim where you play as a herbologist gr
 - Shop Page
 ![shop](Images/Screenshot/ShopPage.png)
 
+
+___
 
 
 ## Code Attribution
@@ -69,10 +73,16 @@ Blackbriar herbologist is a cozy gadening sim where you play as a herbologist gr
 
 
 
+___
+
+
 ## Art Attribution
 - All sprites / images are my own work.
 - Familiar sprites are from [Pinterest](https://ca.pinterest.com/pin/784541197633401043/).
 
+
+
+___
 
 
 ## AI Acknowledgement
