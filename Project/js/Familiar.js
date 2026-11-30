@@ -321,7 +321,7 @@ class Familiar {
         // This gives the familiar a short break before choosing
         // another random destination or returning to its assigned task.
         this.scene.time.delayedCall(
-            Phaser.Math.Between(1500, 3000),
+            Phaser.Math.Between(3000, 5000),
             () => {
 
                 // Stop if the familiar has been removed during the delay.
