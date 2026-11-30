@@ -315,12 +315,21 @@ export default class NPC
             this.scene.angryNPCCounts[this.name]
         );
 
-        // Permanently removes the NPC from the available pool after three angry exits.
+        // Check if the NPC has left angrily three times.
         if (this.scene.angryNPCCounts[this.name] >= 3)
         {
+            this.dialogue.setText("It doesn't matter, I won't be coming back.");
+
             console.log(this.name + " is permanently banned!");
         }
+        else
+        {
+            this.dialogue.setText("You don't have enough " + this.crops + "? I'll come back next time.");
+        }
 
-        this.RemoveNPC(); // Removes the NPC from the scene.
+        // Remove the NPC after the dialogue has been visible for 2 seconds.
+        this.scene.time.delayedCall(2000, () => {
+            this.RemoveNPC();
+        });
     }
 }

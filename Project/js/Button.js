@@ -674,12 +674,8 @@ export default class Button
         }
         else
         {
-            // Tell the NPC that the player does not have enough crops.
-            this.npc.dialogue.setText("You don't have enough " + this.npc.crops + "? I'll come back next time.")
-
-            // Make the NPC angry after a short delay.
-            this.scene.time.delayedCall(1500, () => {this.npc.AngryNPC();})
-
+            this.npc.AngryNPC();
+            
             // Play a failure sound when the player cannot complete the sale.
             this.failAudio = this.scene.sound.add('failure');
             this.failAudio.play();
@@ -703,60 +699,72 @@ export default class Button
     // Try to negotiate a better price by asking the NPC for another offer.
     async HaggleBtn()
     {
+        // Convert the NPC's crop type into the inventory index.
+        const type = this.npc.cropType - 1;
+
+        // Check how many crops the player needs.
+        const amount = this.npc.cropAmount;
+
+        // Check whether the player has enough crops.
+        if (CropCount.counts[type] < amount)
+        {
+            // Tell the NPC that the player does not have enough crops.
+            this.npc.dialogue.setText("You don't have enough " + this.npc.crops + "? I'll come back next time.");
+
+            // Make the NPC angry after a short delay.
+            this.scene.time.delayedCall(2000, () => {
+                this.npc.AngryNPC();
+            });
+
+            this.failAudio = this.scene.sound.add('failure');
+            this.failAudio.play();
+
+            return;
+        }
+
         // Increase the number of times the player has tried to haggle.
         this.npc.haggleCount++;
 
-        console.log("Haggling with npc")
+        console.log("Haggling with npc");
 
         // FIRST HAGGLE
-        // Request a new price for the first negotiation attempt.
         if (this.npc.haggleCount === 1)
         {
-            // await waits for getPrice() to finish before continuing.
             this.npc.price = await this.npc.getPrice();
 
-            // Display the NPC's updated offer.
             this.npc.dialogue.setText("All right, then for " + this.npc.price + "$?");
 
-            // Play a huh sound when the haggle button becomes pressed.
             this.huhAudio = this.scene.sound.add('huh');
             this.huhAudio.play();
         }
 
         // SECOND HAGGLE
-        // Request another price if the player negotiates a second time.
         else if (this.npc.haggleCount === 2)
         {
             this.npc.price = await this.npc.getPrice();
 
             this.npc.dialogue.setText("No? Fine, " + this.npc.price + "$ for these.");
 
-            // Play a huh sound when the haggle button becomes pressed.
             this.huhAudio = this.scene.sound.add('huh');
             this.huhAudio.play();
         }
 
         // THIRD HAGGLE
-        // Give the player one final price offer.
         else if (this.npc.haggleCount === 3)
         {
             this.npc.price = await this.npc.getPrice();
 
             this.npc.dialogue.setText("That's my final offer! Take it or leave it. " + this.npc.price + "$.");
 
-            // Play a huh sound when the haggle button becomes pressed.
             this.huhAudio = this.scene.sound.add('huh');
             this.huhAudio.play();
         }
 
         // FOURTH HAGGLE
-        // The NPC ends the interaction if the player keeps negotiating.
         else if (this.npc.haggleCount === 4)
         {
-            // Make the NPC angry and end the negotiation.
             this.npc.AngryNPC();
 
-            // Play a failure sound when the player haggles too many times.
             this.failAudio = this.scene.sound.add('failure');
             this.failAudio.play();
         }
