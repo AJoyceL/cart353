@@ -147,6 +147,7 @@ class Familiar {
             {
                 this.sadAudio = this.scene.sound.add('sad');
                 this.sadAudio.play();
+                this.sadAudio.setVolume(3);
             }
 
             // TUTORIAL

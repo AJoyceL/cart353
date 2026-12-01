@@ -674,9 +674,10 @@ export default class Button
         }
         else
         {
+            // If the player does not have enough crops, make the NPC leave angrily.
             this.npc.AngryNPC();
-            
-            // Play a failure sound when the player cannot complete the sale.
+
+            // Create and play a failure sound to indicate that the sale was unsuccessful.
             this.failAudio = this.scene.sound.add('failure');
             this.failAudio.play();
         }
@@ -705,20 +706,18 @@ export default class Button
         // Check how many crops the player needs.
         const amount = this.npc.cropAmount;
 
-        // Check whether the player has enough crops.
+        // Check whether the player has enough crops in their inventory.
+        // If the available amount is less than the amount requested by the NPC, the sale cannot continue.
         if (CropCount.counts[type] < amount)
         {
-            // Tell the NPC that the player does not have enough crops.
-            this.npc.dialogue.setText("You don't have enough " + this.npc.crops + "? I'll come back next time.");
+            // Make the NPC leave angrily because the player cannot provide enough crops.
+            this.npc.AngryNPC();
 
-            // Make the NPC angry after a short delay.
-            this.scene.time.delayedCall(2000, () => {
-                this.npc.AngryNPC();
-            });
-
+            // Create and play a failure sound to indicate that the interaction was unsuccessful.
             this.failAudio = this.scene.sound.add('failure');
             this.failAudio.play();
 
+            // Stop the HaggleBtn() method so the player cannot continue negotiating.
             return;
         }
 
