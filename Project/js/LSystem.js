@@ -127,16 +127,16 @@ export default class LSystem {
             1: {
                 ang: 25,
                 rules: {
-                    X: "(F[+X][-X]FX)",
+                    X: "(FF[+X][-X]FX)",
                     F: "F(F)"
                 }
             },
 
             // Thyme
             2: {
-                ang: 25,
+                ang: 30,
                 rules: {
-                    X: "(F[+X][-X]F[+X][-X]FX)",
+                    X: "(F[+X]F[-X]FX)",
                     F: "F(F)"
                 }
             },
@@ -145,7 +145,7 @@ export default class LSystem {
             3: {
                 ang: 20,
                 rules: {
-                    X: "(F[+X]F[-X]F[+X][-X]FX)",
+                    X: "(F[-X][+X]F[-X]FX)",
                     F: "F(F)"
                 }
             },
@@ -163,7 +163,7 @@ export default class LSystem {
             5: {
                 ang: 30,
                 rules: {
-                    X: "(F[+X]F[[-X][+X]]FB)",
+                    X: "(F[+X]F[[-X][+X]]XB)",
                     F: "F(F)"
                 }
             },
