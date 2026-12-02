@@ -854,16 +854,16 @@ function makeDraggable(gameObject, scene, enableLogs = false)
 
 
         // CREATE PLANTER FAMILIAR
-        // Creates a planter familiar when the player reaches 20 magic points.
-        if (scene.magicCount >= 20 && !scene.planterCreated) {
+        // Creates a planter familiar when the player reaches 10 magic points.
+        if (scene.magicCount >= 10 && !scene.planterCreated) {
             scene.planterCreated = true;
             scene.familiars.push(new Familiar(scene, 700, 50, "planter", 1));
         }
 
 
         // CREATE WATERER FAMILIAR
-        // Creates a waterer familiar when the player reaches 40 magic points.
-        if (scene.magicCount >= 40 && !scene.watererCreated) {
+        // Creates a waterer familiar when the player reaches 20 magic points.
+        if (scene.magicCount >= 20 && !scene.watererCreated) {
             scene.watererCreated = true;
             scene.familiars.push(new Familiar(scene, 700, 50, "waterer", 2));
         }
