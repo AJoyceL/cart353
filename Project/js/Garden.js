@@ -563,8 +563,8 @@ function create()
     // Hides the NPC button when the scene first starts.
     this.npcButton.image.visible = false;
 
-    // Waits 20 seconds before making the NPC button visible.
-    this.time.delayedCall(20000, () => {
+    // Waits 30 seconds before making the NPC button visible.
+    this.time.delayedCall(30000, () => {
         this.npcBtnAvailable = true;
         this.npcButton.image.visible = true;
 
