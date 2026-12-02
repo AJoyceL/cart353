@@ -8,12 +8,6 @@ export default class CropCount
     // The starting value for every crop is 0.
     static counts = [0, 0, 0, 0, 0, 0];
 
-    // GET CROP COUNT
-    // Return the current amount of a specific crop.
-    static get(type)
-    {
-        return CropCount.counts[type];
-    }
     
     // Store the names of each crop type.
     // The order matches the positions in the counts array.
@@ -87,6 +81,14 @@ export default class CropCount
 
         // Return false if the player does not have enough crops.
         return false;
+    }
+
+    
+    // GET CROP COUNT
+    // Return the current amount of a specific crop.
+    static get(type)
+    {
+        return CropCount.counts[type];
     }
 
 

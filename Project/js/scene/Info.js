@@ -13,6 +13,7 @@ export default class Menu extends Phaser.Scene {
         super({ key: "Info" });
     }
 
+
     // LOAD IMAGES BEFORE THE SCENE STARTS
     preload()
     {
@@ -27,6 +28,7 @@ export default class Menu extends Phaser.Scene {
         this.load.image('Menu', 'Images/Button/Menu.png');
         this.load.image('MenuOn', 'Images/Button/MenuOn.png');  
     }
+
 
     // CREATE THE INTRODUCTION SCREEN
     create() {
@@ -62,6 +64,7 @@ export default class Menu extends Phaser.Scene {
         // Set the title's depth.
         this.title.setDepth(1);
 
+        
         // INTRO TEXT
         // Store the introduction message in a variable.
         // The + operator joins the two strings together.

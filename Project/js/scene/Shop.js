@@ -18,6 +18,7 @@ export default class Shop extends Phaser.Scene {
         super({ key: "Shop" });
     }
 
+
     // LOAD IMAGES BEFORE THE SCENE STARTS
     preload()
     {
@@ -103,8 +104,6 @@ export default class Shop extends Phaser.Scene {
         ).setOrigin(0.5); // Centre the text around its position.
 
 
-        // BUTTONS
-
         // GARDEN BUTTON
         // Create a button that allows the player to return to the garden.
         // "garden" identifies the action associated with this button.
@@ -119,7 +118,6 @@ export default class Shop extends Phaser.Scene {
 
 
         // PURCHASE SEEDS
-
         // Create an empty array to store all the seed purchase buttons.
         this.buySeeds = [];
 
@@ -144,7 +142,6 @@ export default class Shop extends Phaser.Scene {
 
 
         // UNLOCKABLE SEEDS
-
         // Check the player's yesCount value in the registry.
         // If it is below 5, the last three seed buttons are hidden.
         // The "|| 0" means that if yesCount has no value, it uses 0 instead.

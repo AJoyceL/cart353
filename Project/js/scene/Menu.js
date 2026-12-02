@@ -13,6 +13,7 @@ export default class Menu extends Phaser.Scene {
         super({ key: "Menu" });
     }
 
+    
     // LOAD IMAGES BEFORE THE SCENE STARTS
     preload()
     {
